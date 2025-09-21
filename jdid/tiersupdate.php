@@ -1,0 +1,95 @@
+<?php
+include 'dbconn.php';
+include 'auth.php';
+
+if (isset($_GET['codetiers']) && !empty($_GET['codetiers'])) {
+    $codetiers = mysqli_real_escape_string($conn, $_GET['codetiers']);
+    $query = "SELECT * FROM tiers WHERE codetiers = '$codetiers'";
+    $result = mysqli_query($conn, $query);
+
+    if ($result) {
+        $article = mysqli_fetch_assoc($result);
+        if (isset($_POST['submit'])) {
+            $type = mysqli_real_escape_string($conn, $_POST['type']);
+            $raison_social = mysqli_real_escape_string($conn, $_POST['raison_social']);
+
+            $updateQuery = "UPDATE tiers SET type='$type', raison_social='$raison_social' WHERE codetiers='$codetiers'";
+            $updateResult = mysqli_query($conn, $updateQuery);
+
+            if ($updateResult) {
+                echo '<script>window.location.replace("tiers.php");</script>';
+            } else {
+                echo 'Not Updated. Error: ' . mysqli_error($conn);
+            }
+        }
+    } else {
+        echo 'Error fetching article: ' . mysqli_error($conn);
+    }
+} else {
+    echo 'Invalid codearticle';
+}
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title>GESTION CLICHE</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto|Varela+Round">
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="style.css">
+<script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.min.js"></script>
+<style>
+body {
+	color: rgb(156,131,33);
+	background: #f5f5f5;
+	font-family: 'Varela Round', sans-serif;
+	font-size: 13px;
+}
+</style>
+</head>
+<body>
+
+<div style="font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif; text-align: center; font-size: 30px; position: relative; top: 150px;">
+<a href="#editEmployeeModal" class="edit" data-toggle="modal">Click ici pour modifier<i class="material-icons" data-toggle="tooltip" title="Update">&#xE254;</i></a>
+</div>
+
+
+<div id="editEmployeeModal" class="modal fade">
+	<div class="modal-dialog">
+		<div class="modal-content">
+			<form method="POST" action="">
+				<div class="modal-header">						
+					<h4 class="modal-title">Modification des donnees</h4>
+					<button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+				</div>
+				<div class="modal-body">					
+					<div class="form-group">
+						<label>Type</label>
+						<select type="text" name="type" class="form-control" value="<?php echo isset($article['type']) ? $article['type'] : ''; ?>" required>
+                            <option value="interne">interne</option>
+                            <option value="externe">externe</option>
+                        </select>
+					</div>
+					<div class="form-group">
+						<label>raison_social</label>
+						<input type="text" name="raison_social" class="form-control" value="<?php echo isset($article['raison_social']) ? $article['raison_social'] : ''; ?>" required>
+					</div>
+									
+				</div>
+				<div class="modal-footer">
+					<input type="button" class="btn btn-default" data-dismiss="modal" value="Annuler">
+					<input type="submit" name="submit" class="btn btn-info" value="Sauvgarder">
+				</div>
+			</form>
+		</div>
+	</div>
+</div>
+
+
+</body>
+</html>
